@@ -151,7 +151,7 @@ curl -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-T
 </strong></span></pre>
 <p>Response:</p>
 <pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
-{<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles"<br>    },<br>    "data": [<br>        {<br>            "type": "articles",<br>            "id": "11",<br>            "attributes": {<br>                "id": 11,<br>                "asset_id": 138,<br>                "title": "Typography",<br>                "alias": "typography",<br>                "state": 1,<br>                "access": 1,<br><br>... more <br><br>            },<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
+{<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles/11"<br>    },<br>    "data": {<br>        "type": "articles",<br>        "id": "11",<br>        "attributes": {<br>            "id": 11,<br>            "asset_id": 138,<br>            "title": "Typography",<br>            "alias": "typography",<br>            "state": 1,<br>            "access": 1,<br><br>... more <br><br>        },<br>        "relationships": {<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
 </strong></span></pre>
 <h5>Post: Create article</h5>
 <p>Curl:</p>
@@ -160,27 +160,27 @@ curl -X POST \ <br>  -H "Content-Type: application/json" \ <br>  -d '{"title":"M
 </strong></span></pre>
 <p>Response:</p>
 <pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
-{<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles"<br>    },<br>    "data": [<br>        {<br>            "type": "articles",<br>            "id": "11",<br>            "attributes": {<br>                "id": 11,<br>                "asset_id": 138,<br>                "title": "<code>My new article</code>",<br>                "alias": "<code>my-new-article</code>",<br>                "state": 1,<br>                "access": 1,<br><br>... more <br><br>            },<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
+{<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles/12"<br>    },<br>    "data": {<br>        "type": "articles",<br>        "id": "12",<br>        "attributes": {<br>            "id": 12,<br>            "asset_id": 139,<br>            "title": "My new article",<br>            "alias": "my-new-article",<br>            "state": 1,<br>            "access": 1,<br><br>... more <br><br>        },<br>        "relationships": {<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
 </strong></span></pre>
 <h5> </h5>
 <h5>Patch: Update article by ID</h5>
 <p>Curl:</p>
 <pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
-curl -X PATCH \ <br>  -H "Content-Type: application/json" \ <br>  -d '{"title":"Last article","catid":2}' \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles/11"<br>
+curl -X PATCH \ <br>  -H "Content-Type: application/json" \ <br>  -d '{"title":"Last article","catid":2}' \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles/12"<br>
 </strong></span></pre>
 <p>Response:</p>
 <pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
-{<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles"<br>    },<br>    "data": [<br>        {<br>            "type": "articles",<br>            "id": "11",<br>            "attributes": {<br>                "id": 11,<br>                "asset_id": 138,<br>                "title": "Last article",<br>                "alias": "<code>my-new-article</code>",<br>                "state": 1,<br>                "access": 1,<br><br>... more <br><br>            },<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
+{<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles/12"<br>    },<br>    "data": {<br>        "type": "articles",<br>        "id": "12",<br>        "attributes": {<br>            "id": 12,<br>            "asset_id": 139,<br>            "title": "Last article",<br>            "alias": "my-new-article",<br>            "state": 1,<br>            "access": 1,<br><br>... more <br><br>        },<br>        "relationships": {<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
 </strong></span></pre>
 <h5><span style="font-size: calc(1.275rem + 0.3vw);">Delete: </span><span style="font-size: calc(1.275rem + 0.3vw);">Delete article by ID</span></h5>
 <p>Curl:</p>
 <pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
-curl -X DELETE \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "http://127.0.0.1/joommanual/api/index.php/v1/content/articles/4" <br>
+curl -X DELETE \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles/12"<br>
 </strong></span></pre>
 <p>Response:</p>
 <pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
-% <br><br></strong></span></pre>
-<p>Before deleting, the article needs to be in the trashed state. Patch the article with publish=-2 first.</p>
+(no content - HTTP status 204 No Content)<br></strong></span></pre>
+<p>Before deleting, the article needs to be in the trashed state. Patch the article with <code>"state": -2</code> first.</p>
 <h5>Non-CRUD endpoints:</h5>
 <p>Most endpoints access a database table. This makes the CRUD endpoints easy to program.</p>
 <p>Others </p>
