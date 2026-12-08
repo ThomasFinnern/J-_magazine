@@ -353,16 +353,18 @@ curl -g -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Jooml
 </table>
 </div>
 <p dir="ltr"> </p>
-<p dir="ltr">???</p>
-<p dir="ltr"> <strong><code dir="ltr">-g</code> (globoff):</strong> curl otherwise interprets <code dir="ltr">[</code> and <code dir="ltr">]</code> as URL globbing patterns and throws an error. Alternatively, URL-encode them as <code dir="ltr">%5B</code> and <code dir="ltr">%5D</code>:</p>
-<div>
-<div dir="ltr" role="group" aria-label="bash-Code" tabindex="0">
-<div> </div>
-</div>
-</div>
-<p dir="auto">have to mask the square brackets for <code class="notranslate">filter</code> with backslashes. For example:</p>
+<p dir="ltr">The curl flag <strong><code dir="ltr">-g</code> (globoff):</strong> Without it, curl interprets <code dir="ltr">[</code> and <code dir="ltr">]</code> as URL globbing patterns and throws an error. Alternatively, URL-encode them as <code dir="ltr">%5B</code> and <code dir="ltr">%5D</code> or mask the square brackets with backslashes (<code dir="ltr">\[</code> and <code dir="ltr">\]</code>). Examples:</p>
+<p dir="ltr">With <code dir="ltr">-g</code>:</p>
 <pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
-curl -H "X-Joomla-Token: YOUR_API_TOKEN" "https://example.com/api/index.php/v1/content/articles?filter\[featured\]=1"<br>
+curl -g -X GET \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter[featured]=1"<br>
+</strong></span></pre>
+<p dir="ltr">URL-encoded:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -X GET \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter%5Bfeatured%5D=1"<br>
+</strong></span></pre>
+<p dir="ltr">Masked with backslashes:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -X GET \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter\[featured\]=1"<br>
 </strong></span></pre>
 <p dir="auto">-------</p>
 <p dir="auto"><strong>Spaces in search:</strong></p>
