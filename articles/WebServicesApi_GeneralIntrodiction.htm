@@ -1,0 +1,526 @@
+<h2 style="text-align: center;">Web Services API:</h2>
+<p style="text-align: center;"><img src="images/magazine/left_right.start.svg" width="180" height="180"></p>
+<h3 style="text-align: center;">General introduction to the “external” interface of the Joomla Web Services API </h3>
+<p>The external API interface of Joomla is actually the way programs or AI can interact with the web site by addressing its components.  So you may want to know a bit more about it.</p>
+<p>This article intends to introduce you to the general interface and to what the URL parts and the response data look like. It does not contain a list of component endpoints (which component has which endpoints). However, you will find links to such lists at the end of the article.</p>
+<h3>URL structure for Joomla API calls</h3>
+<p>The following is a general introduction to the URL path used when calling Joomla Web Services API functions.</p>
+<p><strong>URL</strong> (Uniform Resource Locator) structure (abbreviated):</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+www.example.com/documentation/index.html?p1=A&amp;p2=B#resource
+\_____________/\_______________________/\________/\________/
+       |                   |                 |         |
+      host                path             query    fragment
+ </strong></span></pre>
+<p>Translated into Joomla API form:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+example.com/api/index.php/v1/config/application?page[offset]=30&amp;page[limit]=30
+\__________/\____________/\___________________/\_____________________________/ 
+     |            |                 |                        |     
+    host       api path         endpoints                  query
+ </strong></span></pre>
+<p>The 'api path' leads directly into the 'api' folder of the web site root, where the further parameters are collected. </p>
+<p>The endpoints are defined by the web services plugins of Joomla or of components.</p>
+<p>The query parameters must match existing code in the controller or model.</p>
+<table style="border-collapse: collapse; width: 86.1842%; height: 231.5px;" border="0"><colgroup><col style="width: 13.8085%;"><col style="width: 22.6131%;"><col style="width: 63.5785%;"></colgroup>
+<tbody>
+<tr>
+<td><strong>API path:</strong></td>
+<td>/api/index.php/</td>
+<td>-&gt; web service starting in the web site's '/api' folder</td>
+</tr>
+<tr>
+<td><strong>Endpoints:</strong></td>
+<td>v1/config/application</td>
+<td>-&gt; routes to address functionality</td>
+</tr>
+<tr>
+<td><strong>Query:</strong></td>
+<td>pagination:</td>
+<td>-&gt;page[offset]=30&amp;page[limit]=30</td>
+</tr>
+<tr>
+<td> </td>
+<td>filter:</td>
+<td>-&gt;filter[catid]=2&amp;filter[state]=1</td>
+</tr>
+<tr>
+<td> </td>
+<td>sorting:</td>
+<td>-&gt;list[ordering]=created&amp;list[direction]=desc</td>
+</tr>
+</tbody>
+</table>
+<p>    <br>Tip: Special characters like '[' and ']' must be converted to '%5B' and '%5D', as in other URL queries.</p>
+<p>Endpoints:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+v1   /secondhand /books /1/....
+\___/ \________/\_____/\______/
+  |       |        |      |   
+version compon. section  sub sections
+ </strong></span></pre>
+<table style="border-collapse: collapse; width: 90.4204%; height: 107.2px;" border="0"><colgroup><col style="width: 15.7939%;"><col style="width: 84.2061%;"></colgroup>
+<tbody>
+<tr>
+<td>Version</td>
+<td>If the API route interface gets a breaking change (B/C break), the version number will be increased.</td>
+</tr>
+<tr>
+<td>Component</td>
+<td>The component which handles the request</td>
+</tr>
+<tr>
+<td>Section</td>
+<td>The controller/model/table part inside the component which handles the request</td>
+</tr>
+<tr>
+<td>Sub section</td>
+<td>Variable (ID of a table item) or further route definition. Not to be confused with the "?..." URL query part. The subsection definition may also consist of ASCII characters.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<ol>
+<li>v1/secondhand/books</li>
+<li>v1/secondhand/books/5</li>
+<li>v1/content/articles/1/contenthistory</li>
+</ol>
+<h5>Calling an Endpoint:</h5>
+<p>Besides calling endpoints from PHP programs with the curl library, you can use the curl command, which may already exist on your command line (Win 11, macOS, Linux).</p>
+<p>cURL (Client URL) is a free and open-source command-line tool used to transfer data to or from a server using a wide range of network protocols. </p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?<br>       filter%5Bcategory%5D=12&amp;filter%5Bsearch%5D=joomla<br>       &amp;page%5Blimit%5D=5"
+</strong></span></pre>
+<p>The "https://example.com/api ..." part must be written on one line.</p>
+<p>Response example:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+{<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles/2"<br>    },<br>    "data": {<br>        "type": "articles",<br>        "id": "2",<br>        "attributes": {<br>            "typeAlias": "com_content.article",<br>            "id": 2,<br>            "asset_id": 129,<br>            "title": "Working on Your Site",<br>            "alias": "working-on-your-site",<br><br>...<br><br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}</strong></span></pre>
+<h3>Typical API route endpoint definitions</h3>
+<p>The commands support the CRUD (create, read, update, delete) operations.</p>
+<p>The CRUD definitions for table items result in the following API routes (example):</p>
+<table style="width: 78.9588%;">
+<thead>
+<tr>
+<th style="width: 14.5067%;" align="left">Command</th>
+<th style="width: 32.5025%;" align="left"> Endpoint</th>
+<th style="width: 52.9908%;" align="left"> Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="width: 14.5067%;" align="left">GET</td>
+<td style="width: 32.5025%;" align="left"> v1/content/articles</td>
+<td style="width: 52.9908%;" align="left"> Lists all articles with content items </td>
+</tr>
+<tr>
+<td style="width: 14.5067%;" align="left">GET</td>
+<td style="width: 32.5025%;" align="left"> v1/content/articles/:id</td>
+<td style="width: 52.9908%;" align="left"> Lists content items of the article</td>
+</tr>
+<tr>
+<td style="width: 14.5067%;" align="left">POST</td>
+<td style="width: 32.5025%;" align="left"> v1/content/articles</td>
+<td style="width: 52.9908%;" align="left"> Creates a new article with the given data</td>
+</tr>
+<tr>
+<td style="width: 14.5067%;" align="left">PATCH</td>
+<td style="width: 32.5025%;" align="left"> v1/content/articles/:id</td>
+<td style="width: 52.9908%;" align="left"> Writes parameters into the selected article</td>
+</tr>
+<tr>
+<td style="width: 14.5067%;" align="left">DELETE</td>
+<td style="width: 32.5025%;" align="left"> v1/content/articles/:id</td>
+<td style="width: 52.9908%;" align="left"> Deletes the selected article</td>
+</tr>
+</tbody>
+</table>
+<p style="line-height: 1;"><br>':id' has to be replaced with the article number.<br>Attention: Joomla does not support the <strong>PUT</strong> command.</p>
+<h5><strong>Get: Fetch articles</strong></h5>
+<p>Curl:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles"<br>
+</strong></span></pre>
+<p>Response:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+{<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles"<br>    },<br>    "data": [<br>        {<br>            "type": "articles",<br>            "id": "11",<br>            "attributes": {<br>                "id": 11,<br>                "asset_id": 138,<br>                "title": "Typography",<br>                "alias": "typography",<br>                "state": 1,<br>                "access": 1,<br><br>... more articles <br><br>                "tags": {<br>                    "data": []<br>                }<br>            }<br>        }<br>    ],<br>    "meta": {<br>        "total-pages": 1<br>    }<br>}<br>
+</strong></span></pre>
+<h5>Get: Fetch article by ID</h5>
+<p>Curl:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles/11"<br>
+</strong></span></pre>
+<p>Response:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+{<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles"<br>    },<br>    "data": [<br>        {<br>            "type": "articles",<br>            "id": "11",<br>            "attributes": {<br>                "id": 11,<br>                "asset_id": 138,<br>                "title": "Typography",<br>                "alias": "typography",<br>                "state": 1,<br>                "access": 1,<br><br>... more <br><br>            },<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
+</strong></span></pre>
+<h5>Post: Create article</h5>
+<p>Curl:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -X POST \ <br>  -H "Content-Type: application/json" \ <br>  -d '{"title":"My new article","catid":2,"articletext":"Hello world","language":"*"}' \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles"<br>
+</strong></span></pre>
+<p>Response:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+{<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles"<br>    },<br>    "data": [<br>        {<br>            "type": "articles",<br>            "id": "11",<br>            "attributes": {<br>                "id": 11,<br>                "asset_id": 138,<br>                "title": "<code>My new article</code>",<br>                "alias": "<code>my-new-article</code>",<br>                "state": 1,<br>                "access": 1,<br><br>... more <br><br>            },<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
+</strong></span></pre>
+<h5> </h5>
+<h5>Patch: Update article by ID</h5>
+<p>Curl:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -X PATCH \ <br>  -H "Content-Type: application/json" \ <br>  -d '{"title":"Last article","catid":2}' \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles/11"<br>
+</strong></span></pre>
+<p>Response:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+{<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles"<br>    },<br>    "data": [<br>        {<br>            "type": "articles",<br>            "id": "11",<br>            "attributes": {<br>                "id": 11,<br>                "asset_id": 138,<br>                "title": "Last article",<br>                "alias": "<code>my-new-article</code>",<br>                "state": 1,<br>                "access": 1,<br><br>... more <br><br>            },<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
+</strong></span></pre>
+<h5><span style="font-size: calc(1.275rem + 0.3vw);">Delete: </span><span style="font-size: calc(1.275rem + 0.3vw);">Delete article by ID</span></h5>
+<p>Curl:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -X DELETE \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "http://127.0.0.1/joommanual/api/index.php/v1/content/articles/4" <br>
+</strong></span></pre>
+<p>Response:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+% <br><br></strong></span></pre>
+<p>Before deleting, the article needs to be in the trashed state. Patch the article with publish=-2 first.</p>
+<h5>Non-CRUD endpoints:</h5>
+<p>Most endpoints access a database table. This makes the CRUD endpoints easy to program.</p>
+<p>Others </p>
+<ul>
+<li>media</li>
+<li>custom fields</li>
+</ul>
+<h4>Custom Field endpoints</h4>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+api/index.php/v1/fields/content/articles
+ </strong></span></pre>
+<p>Custom field definitions have their own endpoints. These endpoints return the <strong>definitions</strong> of the fields (name, type, options), not the values stored in articles.</p>
+<table style="border-collapse: collapse; width: 84.976%; height: 108px;" border="1"><colgroup><col style="width: 50%;"><col style="width: 50%;"></colgroup>
+<tbody>
+<tr style="height: 27px;">
+<td>.../v1/fields/content/articles</td>
+<td>List all custom fields defined for articles</td>
+</tr>
+<tr style="height: 27px;">
+<td>.../v1/fields/content/articles/7</td>
+<td>Get one custom field by ID</td>
+</tr>
+<tr style="height: 27px;">
+<td>.../v1/fields/groups/content/articles</td>
+<td>List custom field groups for articles</td>
+</tr>
+<tr style="height: 27px;">
+<td>.../v1/fields/groups/content/articles/3</td>
+<td>Get one field group by ID</td>
+</tr>
+</tbody>
+</table>
+<p></p>
+<p>POST, PATCH and DELETE commands are also supported, so fields and field groups can be created, changed or deleted.</p>
+<h3>API URL query: pagination, filter, ordering</h3>
+<p>The query part starts with '?'. See above. </p>
+<p>The 'functions' used must be supported by the model of the addressed object. </p>
+<h4>Pagination request</h4>
+<p>For pagination, add</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+?page[offset]=90&amp;page[limit]=30
+ </strong></span></pre>
+<table>
+<thead>
+<tr>
+<th scope="col">Part</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="ltr">page[limit]=30</code></td>
+<td>Number of results per page</td>
+</tr>
+<tr>
+<td><code dir="ltr">page[offset]=90</code></td>
+<td>Starting point, for pagination</td>
+</tr>
+</tbody>
+</table>
+<p><br>which should be written as</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+?page%5Boffset%5D=90&amp;page%5Blimit%5D=30
+ </strong></span></pre>
+<p>Each '[' and ']' has to be escaped. In curl '-g' (globoff) may be used to avoid this.</p>
+<h4>Filter request</h4>
+<p>Depending on the requested object, filters can address several properties.  </p>
+<p>For example: 'author', 'category', 'search', 'state', 'featured'</p>
+<p>The following requests work when getting articles:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+?filter[category]=12&amp;filter[state]=1&amp;filter[search]=joomla%20webservices<br>?filter[category]=12&amp;filter[state]=1&amp;filter[search]=joomla+webservices<br>?filter[tag][]=3&amp;filter[tag][]=22&amp;filter[tag][]=18&amp;filter[tag]<br>?filter[search]=content:Magritte
+ </strong></span></pre>
+<p>Spaces in search text may be encoded with '%20' or '+'. </p>
+<h4>Ordering request</h4>
+<p>The direction is either 'ASC' or 'DESC'.</p>
+<p>The ordering needs to match a model field name, which may include the table abbreviation.</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+?list[ordering]=a.created&amp;list[direction]=DESC<br>?list[ordering]=fp.ordering&amp;list[direction]=asc
+ </strong></span></pre>
+<h3>API route responses</h3>
+<p>Responses from API routes follow a specific pattern. </p>
+<p>The results are contained in a JSON-style "string" with the following sections:</p>
+<ul>
+<li>links</li>
+<li>data</li>
+<li>meta</li>
+</ul>
+<p>Links/meta excerpt from a response with four pages</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+{
+    "links": {
+        "self":"http://127.0.0.1/api_6x/api/index.php/v1/config/application
+                ?page%5Boffset%5D=30&amp;page%5Blimit%5D=30",
+        "first": "http://127.0.0.1/api_6x/api/index.php/v1/config/application
+                  ?page%5Boffset%5D=0&amp;page%5Blimit%5D=30",
+        "previous": "http://127.0.0.1/api_6x/api/index.php/v1/config/application
+                     ?page%5Boffset%5D=0&amp;page%5Blimit%5D=30",
+        "next": "http://127.0.0.1/api_6x/api/index.php/v1/config/application
+                 ?page%5Boffset%5D=60&amp;page%5Blimit%5D=30",
+        "last": "http://127.0.0.1/api_6x/api/index.php/v1/config/application
+                 ?page%5Boffset%5D=90&amp;page%5Blimit%5D=30"
+    },
+    "data": [ ... ],
+
+    "meta": {
+        "total-pages": 4
+    }
+}
+ </strong></span></pre>
+<h5>Links / meta sections of API response</h5>
+<h6>Pagination</h6>
+<ul>
+<li>l<strong>inks:</strong>
+<ul>
+<li><strong>self:</strong> The link used in the API call</li>
+<li><strong>first:</strong> First set in pagination lists</li>
+<li><strong>previous:</strong> Previous set in pagination lists</li>
+<li><strong>next:</strong> Next set in pagination lists</li>
+<li><strong>last:</strong> Last set in pagination lists </li>
+</ul>
+</li>
+<li><strong>meta:</strong>
+<ul>
+<li><strong>total-pages:</strong> Count of sets</li>
+</ul>
+</li>
+</ul>
+<p>The links and the "meta: total-pages" sections support easy pagination handling by direct use of the links. Each link contains the page offset in items and the number of items to return.</p>
+<p>The data section contains the data of the response.</p>
+<h3 dir="ltr">Using curl as a tool to access the Joomla Web Services API</h3>
+<p dir="ltr">Example that fetches articles from category ID 12 whose title or text matches “joomla”, sorted by newest first and limited to 5 results:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -g -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter[category]=12&amp;filter[search]=joomla&amp;list[fullordering]=a.created%20DESC&amp;page[limit]=5&amp;page[offset]=0"<br>
+</strong></span></pre>
+<p dir="ltr"><strong>The URL broken down</strong></p>
+<div dir="ltr">
+<table>
+<thead>
+<tr>
+<th scope="col">Part</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="ltr">/api/index.php/v1/content/articles</code></td>
+<td>Articles endpoint of the Joomla 4/5 Web Services API</td>
+</tr>
+<tr>
+<td><code dir="ltr">filter[category]=12</code></td>
+<td>Only articles in category ID 12</td>
+</tr>
+<tr>
+<td><code dir="ltr">filter[search]=joomla</code></td>
+<td>Free-text search on the article</td>
+</tr>
+<tr>
+<td><code dir="ltr">list[fullordering]=a.created DESC</code></td>
+<td>Sort by creation date, newest first</td>
+</tr>
+<tr>
+<td><code dir="ltr">page[limit]=5</code></td>
+<td>Number of results per page</td>
+</tr>
+<tr>
+<td><code dir="ltr">page[offset]=0</code></td>
+<td>Starting point, for pagination</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p dir="ltr"> </p>
+<p dir="ltr">???</p>
+<p dir="ltr"> <strong><code dir="ltr">-g</code> (globoff):</strong> curl otherwise interprets <code dir="ltr">[</code> and <code dir="ltr">]</code> as URL globbing patterns and throws an error. Alternatively, URL-encode them as <code dir="ltr">%5B</code> and <code dir="ltr">%5D</code>:</p>
+<div>
+<div dir="ltr" role="group" aria-label="bash-Code" tabindex="0">
+<div> </div>
+</div>
+</div>
+<p dir="auto">have to mask the square brackets for <code class="notranslate">filter</code> with backslashes. For example:</p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -H "X-Joomla-Token: YOUR_API_TOKEN" "https://example.com/api/index.php/v1/content/articles?filter\[featured\]=1"<br>
+</strong></span></pre>
+<p dir="auto">-------</p>
+<p dir="auto"><strong>Spaces in search:</strong></p>
+<p dir="auto">In curl '-g (globoff)' may be used to </p>
+<p dir="ltr">No. The brackets belong only to the parameter name (<code dir="ltr">filter[search]</code>), not to the value. The value just needs to be URL-encoded, and in curl the whole URL should be in quotes so the shell doesn’t misread it.</p>
+<p dir="ltr"><strong>Option 1: encode the space yourself</strong></p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -g -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter[search]=joomla%20web%20services"<br>
+</strong></span></pre>
+<p dir="ltr"><code dir="ltr">+</code> instead of <code dir="ltr">%20</code> also works in a query string: <code dir="ltr">filter[search]=joomla+web+services</code>.</p>
+<p dir="ltr"><strong>Option 2: let curl do the encoding</strong></p>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
+curl -g -G -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  --data-urlencode "filter[search]=joomla web services" \ <br>  "https://example.com/api/index.php/v1/content/articles"<br>
+</strong></span></pre>
+<p dir="ltr">Here <code dir="ltr">-G</code> turns the <code dir="ltr">--data-urlencode</code> data into query-string parameters, so you can write the search text with normal spaces. This is the easiest form to read in an article.</p>
+<p dir="ltr"><strong>Notes</strong></p>
+<ul dir="ltr">
+<li>A raw, unencoded space inside the URL string can cause a 400 error or be cut off, depending on the curl version and server, so don’t rely on it.</li>
+<li>As far as I know, Joomla treats the whole value as one search string rather than splitting it into separate words, so <code dir="ltr">joomla web services</code> looks for that phrase. I haven’t confirmed this in the docs, so test it on your own installation before stating it in your article.</li>
+</ul>
+<p></p>
+<h3>Web Services API definitions for articles </h3>
+<p>This is not the place for a list of all possible endpoints, so here is just the list for articles to give you a general feeling.</p>
+<p>For more look to [ToDo Link to groups  or more ... @herman]()</p>
+<p>The following is a Swagger UI formatted definition of the article endpoints. It was created with the  <a href="https://extensions.joomla.org/extension/web-services-documentation" title="Web Services Documentation by Joomla!Labs">Web Services Documentation by Joomla!Labs</a>. It is followed by the set of HTTP status codes returned. </p>
+<div style="background-color: #f0f5fb; color: #3b4151; font-family: 'Open Sans', Arial, Helvetica, sans-serif; padding: 16px 20px; border-radius: 4px;">
+<div style="margin: 18px 0 10px 0; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="font-size: 24px; font-weight: bold; color: #3b4151; margin-right: 8px;">Content</span> <span style="font-size: 13px; font-weight: normal; color: #3b4151;">Operations related to content</span></div>
+<div style="margin: 0 0 0 28px; padding: 0;">
+<div style="margin: 18px 0 10px 0; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="font-size: 21px; font-weight: bold; color: #3b4151; margin-right: 8px;">Articles</span> <span style="font-size: 13px; font-weight: normal; color: #3b4151;">Articles for content</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/articles</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get list of articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e8f6f0; border: 1px solid #49cc90; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #49cc90; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">POST</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/articles</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Create new item in articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/articles/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get single item from articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e9fbf7; border: 1px solid #50e3c2; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #50e3c2; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">PATCH</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/articles/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Update item in articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #feebeb; border: 1px solid #f93e3e; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #f93e3e; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">DELETE</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/articles/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Delete item from articles</span></div>
+<div style="margin: 18px 0 10px 0; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="font-size: 21px; font-weight: bold; color: #3b4151; margin-right: 8px;">Categories</span> <span style="font-size: 13px; font-weight: normal; color: #3b4151;">Categories for content</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/categories</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get list of categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e8f6f0; border: 1px solid #49cc90; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #49cc90; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">POST</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/categories</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Create new item in categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/categories/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get single item from categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e9fbf7; border: 1px solid #50e3c2; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #50e3c2; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">PATCH</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/categories/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Update item in categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #feebeb; border: 1px solid #f93e3e; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #f93e3e; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">DELETE</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/categories/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Delete item from categories</span></div>
+<div style="margin: 18px 0 10px 0; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="font-size: 21px; font-weight: bold; color: #3b4151; margin-right: 8px;">Fields</span></div>
+<div style="margin: 0 0 0 28px; padding: 0;">
+<div style="margin: 18px 0 10px 0; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="font-size: 20px; font-weight: bold; color: #3b4151; margin-right: 8px;">Articles</span> <span style="font-size: 13px; font-weight: normal; color: #3b4151;">Articles fields for content</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/content/articles</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get list of articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e8f6f0; border: 1px solid #49cc90; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #49cc90; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">POST</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/content/articles</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Create new item in articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/content/articles/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get single item from articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e9fbf7; border: 1px solid #50e3c2; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #50e3c2; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">PATCH</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/content/articles/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Update item in articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #feebeb; border: 1px solid #f93e3e; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #f93e3e; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">DELETE</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/content/articles/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Delete item from articles</span></div>
+<div style="margin: 18px 0 10px 0; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="font-size: 20px; font-weight: bold; color: #3b4151; margin-right: 8px;">Categories</span> <span style="font-size: 13px; font-weight: normal; color: #3b4151;">Categories fields for content</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/content/categories</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get list of categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e8f6f0; border: 1px solid #49cc90; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #49cc90; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">POST</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/content/categories</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Create new item in categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/content/categories/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get single item from categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e9fbf7; border: 1px solid #50e3c2; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #50e3c2; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">PATCH</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/content/categories/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Update item in categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #feebeb; border: 1px solid #f93e3e; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #f93e3e; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">DELETE</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/content/categories/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Delete item from categories</span></div>
+<div style="margin: 18px 0 10px 0; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="font-size: 20px; font-weight: bold; color: #3b4151; margin-right: 8px;">Groups</span></div>
+<div style="margin: 0 0 0 28px; padding: 0;">
+<div style="margin: 18px 0 10px 0; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="font-size: 19px; font-weight: bold; color: #3b4151; margin-right: 8px;">Articles</span> <span style="font-size: 13px; font-weight: normal; color: #3b4151;">Articles field groups for content</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/groups/content/articles</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get list of articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e8f6f0; border: 1px solid #49cc90; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #49cc90; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">POST</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/groups/content/articles</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Create new item in articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/groups/content/articles/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get single item from articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e9fbf7; border: 1px solid #50e3c2; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #50e3c2; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">PATCH</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/groups/content/articles/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Update item in articles</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #feebeb; border: 1px solid #f93e3e; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #f93e3e; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">DELETE</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/groups/content/articles/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Delete item from articles</span></div>
+<div style="margin: 18px 0 10px 0; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="font-size: 19px; font-weight: bold; color: #3b4151; margin-right: 8px;">Categories</span> <span style="font-size: 13px; font-weight: normal; color: #3b4151;">Categories field groups for content</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/groups/content/categories</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get list of categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e8f6f0; border: 1px solid #49cc90; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #49cc90; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">POST</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/groups/content/categories</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Create new item in categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/groups/content/categories/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Get single item from categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e9fbf7; border: 1px solid #50e3c2; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #50e3c2; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">PATCH</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/groups/content/categories/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Update item in categories</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #feebeb; border: 1px solid #f93e3e; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #f93e3e; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">DELETE</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/fields/groups/content/categories/{id}</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Delete item from categories</span></div>
+</div>
+</div>
+</div>
+<div style="margin: 18px 0 10px 0; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="font-size: 24px; font-weight: bold; color: #3b4151; margin-right: 8px;">Content History</span> <span style="font-size: 13px; font-weight: normal; color: #3b4151;">Content history for content</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #ebf3fb; border: 1px solid #61affe; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #61affe; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">GET</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/articles/{id}/contenthistory</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">DisplayList</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #feebeb; border: 1px solid #f93e3e; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #f93e3e; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">DELETE</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/articles/{id}/contenthistory</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Delete</span></div>
+<div style="margin: 0 0 10px 0; padding: 5px; background-color: #e9fbf7; border: 1px solid #50e3c2; border-radius: 4px; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 8px 10px 0 10px; border-right: 2px solid #3b4151; border-bottom: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #50e3c2; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">PATCH</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/articles/{id}/contenthistory/keep</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Keep</span></div>
+</div>
+<p>After installing the package, it can be found on the help pages in the section Web Services "<a class="flex-grow-1" href="http://127.0.0.1/api_6x/administrator/index.php?option=com_joomlalabs_webservices&amp;view=swagger">API Explorer (Swagger)</a>". Clicking on the down arrow reveals further data, among other things all HTTP status codes of this command. Example for POST article: </p>
+<div style="background-color: #e8f6f0; border: 1px solid #49cc90; border-radius: 4px; color: #3b4151; font-family: 'Open Sans', Arial, Helvetica, sans-serif; font-size: 14px; margin: 0 0 16px 0;">
+<div style="padding: 5px;"><span style="float: right; display: inline-block; width: 8px; height: 8px; margin: 13px 12px 0 10px; border-left: 2px solid #3b4151; border-top: 2px solid #3b4151; transform: rotate(45deg); font-size: 0; line-height: 0; overflow: hidden;"> </span><span style="display: inline-block; min-width: 72px; padding: 6px 0; margin-right: 10px; background-color: #49cc90; color: #ffffff; border-radius: 3px; font-size: 14px; font-weight: bold; text-align: center; vertical-align: middle;">POST</span><span style="display: inline-block; margin-right: 10px; font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: bold; color: #3b4151; vertical-align: middle; word-break: break-all;">/content/articles</span><span style="display: inline-block; font-size: 13px; color: #3b4151; vertical-align: middle;">Create new item in articles</span></div>
+<div style="background-color: #f7fbfa; padding: 8px 20px 0 20px; overflow: hidden;"><span style="float: right; display: inline-block; margin: 2px 0 8px 0; padding: 4px 20px; border: 1px solid #808080; border-radius: 4px; background-color: #ffffff; font-size: 14px; font-weight: bold; color: #3b4151;">Try it out</span><span style="display: inline-block; padding: 10px 8px; border-bottom: 3px solid #49cc90; font-size: 14px; font-weight: bold; color: #3b4151;">Parameters</span></div>
+<div style="padding: 20px; font-size: 14px; color: #3b4151;">No parameters</div>
+<div style="background-color: #f7fbfa; padding: 12px 20px; overflow: hidden;"><span style="float: right; display: inline-block; padding: 4px 12px; border: 1px solid #41444e; border-radius: 4px; background-color: #ffffff; font-size: 14px; font-weight: bold; color: #3b4151;">application/vnd.api+json  ▾</span><span style="display: inline-block; padding-top: 5px; font-size: 14px; font-weight: bold; color: #3b4151;">Request body</span> <span style="font-size: 10px; color: #f93e3e; vertical-align: super;">required</span></div>
+<div style="padding: 20px 20px 50px 20px;">
+<div style="margin: 0 0 12px 0; font-size: 12px; color: #3b4151;"><span style="font-weight: bold; padding-right: 6px;">Example Value</span><span style="padding-left: 6px;">Schema</span></div>
+<div style="background-color: #282923; color: #ffffff; border-radius: 4px; padding: 10px 8px 40px 8px; font-family: Consolas, 'Courier New', monospace; font-size: 12px;">{}</div>
+</div>
+<div style="background-color: #f7fbfa; padding: 14px 20px; font-size: 14px; font-weight: bold; color: #3b4151;">Responses</div>
+<div style="padding: 16px 20px 12px 20px;">
+<table style="width: 100%; border: none; border-collapse: collapse; background-color: transparent; font-family: 'Open Sans', Arial, Helvetica, sans-serif; color: #3b4151;">
+<tbody>
+<tr>
+<td style="width: 75px; padding: 10px 0; border: none; background-color: transparent; font-size: 13px; font-weight: bold; color: #3b4151;">Code</td>
+<td style="padding: 10px 0; border: none; background-color: transparent; font-size: 12px; font-weight: bold; color: #3b4151;">Description</td>
+<td style="width: 60px; padding: 10px 0; border: none; background-color: transparent; font-size: 13px; font-weight: bold; color: #3b4151; text-align: left;">Links</td>
+</tr>
+<tr>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 13px; color: #3b4151; vertical-align: top;">201</td>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 14px; color: #3b4151;">Created successfully</td>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 13px; font-style: italic; color: #3b4151;">No links</td>
+</tr>
+<tr>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 13px; color: #3b4151; vertical-align: top;">400</td>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 14px; color: #3b4151;">Bad request</td>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 13px; font-style: italic; color: #3b4151;">No links</td>
+</tr>
+<tr>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 13px; color: #3b4151; vertical-align: top;">401</td>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 14px; color: #3b4151;">Unauthorized</td>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 13px; font-style: italic; color: #3b4151;">No links</td>
+</tr>
+<tr>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 13px; color: #3b4151; vertical-align: top;">422</td>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 14px; color: #3b4151;">Validation error</td>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 13px; font-style: italic; color: #3b4151;">No links</td>
+</tr>
+<tr>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 13px; color: #3b4151; vertical-align: top;">500</td>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 14px; color: #3b4151;">Server error</td>
+<td style="padding: 8px 0; border: none; background-color: transparent; font-size: 13px; font-style: italic; color: #3b4151;">No links</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p></p>
+<h3>Links for "Web Services API"</h3>
+<ul>
+<li>
+<p>Marc Dechèvre: <strong>Playing with the Joomla Web Services (API)</strong><br><span style="font-size: 13.3333px;">Description of the API based on the path from Excel data to articles</span><br><a href="https://magazine.joomla.org/component/content/article/playing-with-the-joomla-api-part-1?Itemid=&amp;catid=82">Playing with the Joomla Web Services (API) - part 1</a><br><a href="https://magazine.joomla.org/component/content/article/playing-with-the-joomla-api-part-2?Itemid=&amp;catid=81">Playing with the Joomla Web Services (API) - part 2</a><br><a href="https://magazine.joomla.org/issues/2023/may-2023/playing-with-the-joomla-api-part-3">Playing with the Joomla Web Services (API) - part 3</a><br><a href="https://slides.woluweb.be/api">Playing with the Joomla Web Services (API) - part 4</a><br><a href="https://slides.woluweb.be/api">https://slides.woluweb.be/api</a></p>
+</li>
+<li>
+<p>Peter Martin: <strong>Using the Joomla Web Services API</strong><br><small>Very good overview:</small><br><a href="https://petermartin.nl/en/focus-on/joomla/web-services-api">https://petermartin.nl/en/focus-on/joomla/web-services-api</a></p>
+</li>
+<li>
+<p>Joomla Magazine: <strong>Using Joomla as a Headless CMS</strong> <br><small>Why use Joomla exclusively via the API—without content rendering </small><br><a href="index.php/joomla-projects/joomla-magazine">https://www.insidethemachine.de/index.php/joomla-projects/joomla-magazine</a></p>
+</li>
+<li>
+<p>Joomla manual (developer) <strong>Web Services API</strong><br><small>Introduction and PHP Web Services API programming </small><br><a href="https://test.org/some/path/to/webservices">https://test.org/some/path/to/webservices</a></p>
+</li>
+<li>
+<p>Joomla manual (developer) <strong>Web Services</strong><br><small>PHP Web Services API programming </small><br><a href="https://test.org/some/path/to/webservices">https://test.org/some/path/to/webservices</a></p>
+</li>
+<li>
+<p>docs.joomla.org<strong> Communicate with the Joomla 4.x Web Services API</strong><br><small>External PHP scripts accessing the web site via the Web Services API</small><br><a href="https://manual.joomla.org/docs/general-concepts/webservices">https://manual.joomla.org/docs/general-concepts/webservices</a></p>
+</li>
+<li>
+<p>docs.joomla.org <strong>testJ4.x:Joomla Core APIs</strong><br><small>Outdated, but contains a readable list of endpoints (J!4)</small><br><a href="https://docs.joomla.org/J4.x:Joomla_Core_APIs">https://docs.joomla.org/J4.x:Joomla_Core_APIs</a></p>
+</li>
+<li>
+<p>Joomla Magazine <strong>Using Bruno (the API Client) to play a.o. with Joomla Web Services</strong><br>Manual setup and calls of Web Services APIs, showing the response data<br><a href="https://magazine.joomla.org/issues/2026/march-2026/using-bruno-the-api-client-to-play-a-o-with-joomla-web-services">https://magazine.joomla.org/issues/2026/march-2026/using-bruno-the-api-client-to-play-a-o-with-joomla-web-services</a></p>
+</li>
+<li>
+<p>test<br><small>Test description</small><br><a href="https://test.org/some/path/to/webservices">https://test.org/some/path/to/webservices</a></p>
+</li>
+<li>
+<p>Check out Postman and Bruno</p>
+</li>
+</ul>
+<a href="https://test.org/some/path/to/webservices">
+<p> </p>
+</a>
