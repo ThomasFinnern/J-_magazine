@@ -311,7 +311,7 @@ api/index.php/v1/fields/content/articles
 <p>The links and the "meta: total-pages" sections support easy pagination handling by direct use of the links. Each link contains the page offset in items and the number of items to return.</p>
 <p>The data section contains the data of the response.</p>
 <h3 dir="ltr">Using curl as a tool to access the Joomla Web Services API</h3>
-<p dir="ltr">Example that fetches articles from category ID 12 whose title or text matches “joomla”, sorted by newest first and limited to 5 results:</p>
+<p dir="ltr">Example that fetches articles from category ID 12 whose title matches “joomla”, sorted by newest first and limited to 5 results:</p>
 <pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -g -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter[category]=12&amp;filter[search]=joomla&amp;list[fullordering]=a.created%20DESC&amp;page[limit]=5&amp;page[offset]=0"<br>
 </strong></span></pre>
@@ -335,7 +335,7 @@ curl -g -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Jooml
 </tr>
 <tr>
 <td><code dir="ltr">filter[search]=joomla</code></td>
-<td>Free-text search on the article</td>
+<td>Search in title, alias and note of the article</td>
 </tr>
 <tr>
 <td><code dir="ltr">list[fullordering]=a.created DESC</code></td>
@@ -377,11 +377,11 @@ curl -g -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_A
 <pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -g -G -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  --data-urlencode "filter[search]=joomla web services" \ <br>  "https://example.com/api/index.php/v1/content/articles"<br>
 </strong></span></pre>
-<p dir="ltr">Here <code dir="ltr">-G</code> turns the <code dir="ltr">--data-urlencode</code> data into query-string parameters, so you can write the search text with normal spaces. This is the easiest form to read in an article.</p>
+<p dir="ltr">Here <code dir="ltr">-G</code> turns the <code dir="ltr">--data-urlencode</code> data into query-string parameters, so you can write the search text with normal spaces. This form is the easiest to read and to change, because curl does the encoding for you.</p>
 <p dir="ltr"><strong>Notes</strong></p>
 <ul dir="ltr">
 <li>A raw, unencoded space inside the URL string can cause a 400 error or be cut off, depending on the curl version and server, so don’t rely on it.</li>
-<li>As far as I know, Joomla treats the whole value as one search string rather than splitting it into separate words, so <code dir="ltr">joomla web services</code> looks for that phrase. I haven’t confirmed this in the docs, so test it on your own installation before stating it in your article.</li>
+<li>Joomla replaces the spaces in the search value with wildcards, so <code dir="ltr">joomla web services</code> finds titles (or aliases and notes) that contain these words in this order, with any text in between. To search the article text instead, use the prefix <code dir="ltr">content:</code>, e.g. <code dir="ltr">filter[search]=content:joomla</code>.</li>
 </ul>
 <p></p>
 <h3>Web Services API definitions for articles </h3>
