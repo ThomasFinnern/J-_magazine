@@ -366,10 +366,8 @@ curl -X GET \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example
 <pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -X GET \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter\[featured\]=1"<br>
 </strong></span></pre>
-<p dir="auto">-------</p>
-<p dir="auto"><strong>Spaces in search:</strong></p>
-<p dir="auto">In curl '-g (globoff)' may be used to </p>
-<p dir="ltr">No. The brackets belong only to the parameter name (<code dir="ltr">filter[search]</code>), not to the value. The value just needs to be URL-encoded, and in curl the whole URL should be in quotes so the shell doesn’t misread it.</p>
+<h5>Spaces in curl URLs</h5>
+<p dir="ltr">The square brackets belong only to the parameter name (<code dir="ltr">filter[search]</code>), not to the value. Spaces in the value must be URL-encoded, and in curl the whole URL should be in quotes so the shell doesn’t misread it.</p>
 <p dir="ltr"><strong>Option 1: encode the space yourself</strong></p>
 <pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -g -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter[search]=joomla%20web%20services"<br>
