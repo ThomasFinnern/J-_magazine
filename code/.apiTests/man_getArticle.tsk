@@ -1,0 +1,7 @@
+task:get
+/apiPath="v1/content/articles/2"
+/baseUrl="http://127.0.0.1/joommanual/api/index.php"
+	// /baseUrlFile="d:\Entwickl\2026\_gitHub\RSGallery2_J4_Dev\.apiTests\_baseUrls.txt"
+    // /joomlaTokenFile="d:\Entwickl\2026\_gitHub\xTokenFiles\token_joommanual.txt"
+/joomlaTokenFile="d:\Entwickl\2026\_gitHub\xTokenFiles\token_joommanual.txt"
+/isCreateAutoResponseFile=true

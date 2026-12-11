@@ -1,0 +1,15 @@
+task:patch
+/apiPath="v1/content/articles/4"
+/baseUrl="http://127.0.0.1/joommanual/api/index.php"
+    // /joomlaTokenFile="d:\Entwickl\2026\_gitHub\xTokenFiles\token_joommanual.txt"
+/joomlaTokenFile="d:\Entwickl\2026\_gitHub\xTokenFiles\token_joommanual.txt"
+/isCreateAutoResponseFile=true
+
+	// /param='"id": 2'
+	// /param='"title": "My article"'
+	// /param='"alias": "my-article"'
+	// /param='"author": "john breeze"'
+	// /param='"description": "The next article i write is about joomla"'
+/param='"published": -2'
+
+
