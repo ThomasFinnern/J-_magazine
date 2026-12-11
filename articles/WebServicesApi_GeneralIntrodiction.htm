@@ -59,14 +59,14 @@
 <h2>URL structure for Joomla API calls</h2>
 <p>The following is a general introduction to the URL path used when calling Joomla Web Services API functions.</p>
 <p><strong>URL</strong> (Uniform Resource Locator) structure (abbreviated):</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 www.example.com/documentation/index.html?p1=A&amp;p2=B#resource
 \_____________/\_______________________/\________/\________/
        |                   |                 |         |
       host                path             query    fragment
  </strong></span></pre>
 <p>Translated into Joomla API form:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 example.com/api/index.php/v1/config/application?page[offset]=30&amp;page[limit]=30
 \__________/\____________/\___________________/\_____________________________/ 
      |            |                 |                        |     
@@ -106,7 +106,7 @@ example.com/api/index.php/v1/config/application?page[offset]=30&amp;page[limit]=
 </table>
 <p>    <br>Tip: Special characters like '[' and ']' must be converted to '%5B' and '%5D', as in other URL queries.</p>
 <p>Endpoints:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 v1   /secondhand /books /1/....
 \___/ \________/\_____/\______/
   |       |        |      |   
@@ -141,12 +141,12 @@ version compon. section  sub sections
 <h3>Calling an Endpoint</h3>
 <p>Besides calling endpoints from PHP programs with the curl library, you can use the curl command, which may already exist on your command line (Win 11, macOS, Linux).</p>
 <p>cURL (Client URL) is a free and open-source command-line tool used to transfer data to or from a server using a wide range of network protocols. </p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?<br>       filter%5Bcategory%5D=12&amp;filter%5Bsearch%5D=joomla<br>       &amp;page%5Blimit%5D=5"
 </strong></span></pre>
 <p>The "https://example.com/api ..." part must be written on one line.</p>
 <p>Response example:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 {<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles?filter%5Bcategory%5D=12&amp;filter%5Bsearch%5D=joomla&amp;page%5Blimit%5D=5"<br>    },<br>    "data": [<br>        {<br>            "type": "articles",<br>            "id": "2",<br>            "attributes": {<br>                "typeAlias": "com_content.article",<br>                "id": 2,<br>                "asset_id": 129,<br>                "title": "Working on Your Site",<br>                "alias": "working-on-your-site",<br><br>...<br><br>            },<br>            "relationships": {<br>                "modified_by": {<br>                    "data": {<br>                        "type": "users",<br>                        "id": "944"<br>                    }<br>                }<br>            }<br>        }<br><br>... more articles (up to 5)<br><br>    ],<br>    "meta": {<br>        "total-pages": 1<br>    }<br>}</strong></span></pre>
 <h2>Typical API route endpoint definitions</h2>
 <p>The commands support the CRUD (create, read, update, delete) operations.</p>
@@ -190,47 +190,47 @@ curl -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-T
 <p><br>':id' has to be replaced with the article number.<br>Attention: Joomla does not support the <strong>PUT</strong> command.</p>
 <h3>Get: Fetch articles</h3>
 <p>Curl:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles"<br>
 </strong></span></pre>
 <p>Response:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 {<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles"<br>    },<br>    "data": [<br>        {<br>            "type": "articles",<br>            "id": "11",<br>            "attributes": {<br>                "id": 11,<br>                "asset_id": 138,<br>                "title": "Typography",<br>                "alias": "typography",<br>                "state": 1,<br>                "access": 1,<br><br>...<br><br>            },<br>            "relationships": {<br>                "tags": {<br>                    "data": []<br>                }<br>            }<br>        }<br><br>... more articles<br><br>    ],<br>    "meta": {<br>        "total-pages": 1<br>    }<br>}<br>
 </strong></span></pre>
 <h3>Get: Fetch article by ID</h3>
 <p>Curl:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles/11"<br>
 </strong></span></pre>
 <p>Response:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 {<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles/11"<br>    },<br>    "data": {<br>        "type": "articles",<br>        "id": "11",<br>        "attributes": {<br>            "id": 11,<br>            "asset_id": 138,<br>            "title": "Typography",<br>            "alias": "typography",<br>            "state": 1,<br>            "access": 1,<br><br>... more <br><br>        },<br>        "relationships": {<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
 </strong></span></pre>
 <h3>Post: Create article</h3>
 <p>Curl:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -X POST \ <br>  -H "Content-Type: application/json" \ <br>  -d '{"title":"My new article","catid":2,"articletext":"Hello world","language":"*"}' \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles"<br>
 </strong></span></pre>
 <p>Response:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 {<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles/12"<br>    },<br>    "data": {<br>        "type": "articles",<br>        "id": "12",<br>        "attributes": {<br>            "id": 12,<br>            "asset_id": 139,<br>            "title": "My new article",<br>            "alias": "my-new-article",<br>            "state": 1,<br>            "access": 1,<br><br>... more <br><br>        },<br>        "relationships": {<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
 </strong></span></pre>
 <h3>Patch: Update article by ID</h3>
 <p>Curl:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -X PATCH \ <br>  -H "Content-Type: application/json" \ <br>  -d '{"title":"Last article","catid":2}' \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles/12"<br>
 </strong></span></pre>
 <p>Response:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 {<br>    "links": {<br>        "self": "http://127.0.0.1/joommanual/api/index.php/v1/content/articles/12"<br>    },<br>    "data": {<br>        "type": "articles",<br>        "id": "12",<br>        "attributes": {<br>            "id": 12,<br>            "asset_id": 139,<br>            "title": "Last article",<br>            "alias": "my-new-article",<br>            "state": 1,<br>            "access": 1,<br><br>... more <br><br>        },<br>        "relationships": {<br>            "tags": {<br>                "data": []<br>            },<br>            "modified_by": {<br>                "data": {<br>                    "type": "users",<br>                    "id": "944"<br>                }<br>            }<br>        }<br>    }<br>}<br>
 </strong></span></pre>
 <h3>Delete: Delete article by ID</h3>
 <p>Curl:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -X DELETE \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles/12"<br>
 </strong></span></pre>
 <p>Response:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 (no content - HTTP status 204 No Content)<br></strong></span></pre>
 <p>Before deleting, the article needs to be in the trashed state. Patch the article with <code>"state": -2</code> first.</p>
 <h3>Non-CRUD endpoints</h3>
@@ -241,7 +241,7 @@ curl -X DELETE \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Jooml
 <li>custom fields</li>
 </ul>
 <h3>Custom Field endpoints</h3>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 api/index.php/v1/fields/content/articles
  </strong></span></pre>
 <p>Custom field definitions have their own endpoints. These endpoints return the <strong>definitions</strong> of the fields (name, type, options), not the values stored in articles.</p>
@@ -272,7 +272,7 @@ api/index.php/v1/fields/content/articles
 <p>The 'functions' used must be supported by the model of the addressed object. </p>
 <h3>Pagination request</h3>
 <p>For pagination, add</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 ?page[offset]=90&amp;page[limit]=30
  </strong></span></pre>
 <table>
@@ -294,7 +294,7 @@ api/index.php/v1/fields/content/articles
 </tbody>
 </table>
 <p><br>which should be written as</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 ?page%5Boffset%5D=90&amp;page%5Blimit%5D=30
  </strong></span></pre>
 <p>Each '[' and ']' has to be escaped. In curl '-g' (globoff) may be used to avoid this.</p>
@@ -302,14 +302,14 @@ api/index.php/v1/fields/content/articles
 <p>Depending on the requested object, filters can address several properties.  </p>
 <p>For example: 'author', 'category', 'search', 'state', 'featured'</p>
 <p>The following requests work when getting articles:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 ?filter[category]=12&amp;filter[state]=1&amp;filter[search]=joomla%20webservices<br>?filter[category]=12&amp;filter[state]=1&amp;filter[search]=joomla+webservices<br>?filter[tag][]=3&amp;filter[tag][]=22&amp;filter[tag][]=18&amp;filter[tag]<br>?filter[search]=content:Magritte
  </strong></span></pre>
 <p>Spaces in search text may be encoded with '%20' or '+'. </p>
 <h3>Ordering request</h3>
 <p>The direction is either 'ASC' or 'DESC'.</p>
 <p>The ordering needs to match a model field name, which may include the table abbreviation.</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 ?list[ordering]=a.created&amp;list[direction]=DESC<br>?list[ordering]=fp.ordering&amp;list[direction]=asc
  </strong></span></pre>
 <h2>API route responses</h2>
@@ -321,7 +321,7 @@ api/index.php/v1/fields/content/articles
 <li>meta</li>
 </ul>
 <p>Links/meta excerpt from a response with four pages (the URLs are wrapped onto two lines for readability; in the real response each URL is on one line):</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 {
     "links": {
         "self": "http://127.0.0.1/api_6x/api/index.php/v1/config/application
@@ -364,7 +364,7 @@ api/index.php/v1/fields/content/articles
 <p>The data section contains the data of the response.</p>
 <h2>Using curl as a tool to access the Joomla Web Services API</h2>
 <p>Example that fetches articles from category ID 12 whose title matches “joomla”, sorted by newest first and limited to 5 results:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -g -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter[category]=12&amp;filter[search]=joomla&amp;list[fullordering]=a.created%20DESC&amp;page[limit]=5&amp;page[offset]=0"<br>
 </strong></span></pre>
 <p><strong>The URL broken down</strong></p>
@@ -407,26 +407,26 @@ curl -g -X GET \ <br>  -H "Accept: application/vnd.api+json" \ <br>  -H "X-Jooml
 <p> </p>
 <p>The curl flag <strong><code>-g</code> (globoff):</strong> Without it, curl interprets <code>[</code> and <code>]</code> as URL globbing patterns and throws an error. Alternatively, URL-encode them as <code>%5B</code> and <code>%5D</code> or mask the square brackets with backslashes (<code>\[</code> and <code>\]</code>). Examples:</p>
 <p>With <code>-g</code>:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -g -X GET \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter[featured]=1"<br>
 </strong></span></pre>
 <p>URL-encoded:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -X GET \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter%5Bfeatured%5D=1"<br>
 </strong></span></pre>
 <p>Masked with backslashes:</p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -X GET \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter\[featured\]=1"<br>
 </strong></span></pre>
 <h3>Spaces in curl URLs</h3>
 <p>The square brackets belong only to the parameter name (<code>filter[search]</code>), not to the value. Spaces in the value must be URL-encoded, and in curl the whole URL should be in quotes so the shell doesn’t misread it.</p>
 <p><strong>Option 1: encode the space yourself</strong></p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -g -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  "https://example.com/api/index.php/v1/content/articles?filter[search]=joomla%20web%20services"<br>
 </strong></span></pre>
 <p><code>+</code> instead of <code>%20</code> also works in a query string: <code>filter[search]=joomla+web+services</code>.</p>
 <p><strong>Option 2: let curl do the encoding</strong></p>
-<pre><span><strong>
+<pre style="background-color: #ecf0f1; font-size: 14px; line-height: 1;"><span style="color: #000000;"><strong>
 curl -g -G -H "Accept: application/vnd.api+json" \ <br>  -H "X-Joomla-Token: YOUR_API_TOKEN" \ <br>  --data-urlencode "filter[search]=joomla web services" \ <br>  "https://example.com/api/index.php/v1/content/articles"<br>
 </strong></span></pre>
 <p>Here <code>-G</code> turns the <code>--data-urlencode</code> data into query-string parameters, so you can write the search text with normal spaces. This form is the easiest to read and to change, because curl does the encoding for you.</p>

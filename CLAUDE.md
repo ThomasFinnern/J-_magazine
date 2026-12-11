@@ -12,8 +12,8 @@ with placeholders for the screenshots and the conclusion text, and export the SV
 
 - [ ] **Inline SVG title icon (lines 1–55):** embedded SVGs aren't allowed. Export it from the Inkscape source as a PNG/WebP and send it as a separate image with alt text (or use it as the intro image).
 - [ ] **Swagger UI block (lines ~445–540):** 47 styled `<div>`s and 100+ styled `<span>`s imitating the Swagger UI. Replace with **screenshots** of the Joomla!Labs API Explorer (endpoint list and the opened POST endpoint). This also covers the "add screenshots" rule.
-- [x] **Inline styles everywhere:** removed all `style`, `class` and `dir="ltr"` attributes outside the SVG (done 2026-12-11, in place in the original file; the SVG keeps its styles until it is replaced by an image).
-- [ ] **Code blocks:** plain `<pre><code>…</code></pre>` with real line breaks instead of `<br>`, without the `<span><strong>` wrapper.
+- [x] **Inline styles everywhere:** removed all `style`, `class` and `dir="ltr"` attributes outside the SVG (done 2026-12-11, in place in the original file; the SVG keeps its styles until it is replaced by an image). Exception: the `<pre>` code blocks keep their styling, which the magazine allows (restored 2026-12-11).
+- ~~**Code blocks:** plain `<pre><code>…</code></pre>`~~ Not needed: styled `<pre>` blocks are allowed, keep `<pre style=…><span style=…><strong>` as is.
 
 ## 2. Heading levels (rules: H2 for body headings, H3 for subheadings)
 
