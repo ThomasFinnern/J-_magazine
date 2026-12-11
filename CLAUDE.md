@@ -24,9 +24,9 @@ with placeholders for the screenshots and the conclusion text, and export the SV
 | H4 / H5 | H3 |
 | H6 "Pagination" | Bold paragraph or drop it |
 
-- [ ] Remap the heading levels as above.
-- [ ] Remove the empty `<h5> </h5>` (line 219).
-- [ ] Remove trailing colons in headings ("Calling an Endpoint:", "Non-CRUD endpoints:").
+- [x] Remap the heading levels as above (done 2026-12-11; title H2 removed, the SVG below it is still in place).
+- [x] Remove the empty `<h5> </h5>` (line 219).
+- [x] Remove trailing colons in headings ("Calling an Endpoint:", "Non-CRUD endpoints:").
 
 ## 3. Missing required parts
 
